@@ -54,7 +54,7 @@ ws.onmessage=e=>{const m=JSON.parse(e.data);let p=P.get(m.id);
  if(m.t==='join'){p=p||add(m.id);if(p){clearTimeout(p.gone);tx(p,{t:'phase',phase,n:p.n})}return}
  if(!p)return;
  if(m.t==='leave')p.gone=setTimeout(()=>{scene.remove(p.s.o,p.cam);p.el.remove();P.delete(p.id);if(phase!=='lobby'&&P.size<2)setPhase('lobby')},8000);
- else if(m.t==='in'){p.in=m;if(m.fire&&phase==='play')p.tap=true;p.yaw-=m.dx;p.pitch=Math.max(-1.4,Math.min(1.4,p.pitch-m.dy))}
+ else if(m.t==='in'){p.in=m;if(m.dy>0)p.rec=Math.max(0,(p.rec||0)-m.dy);if(m.fire&&phase==='play')p.tap=true;p.yaw-=m.dx;p.pitch=Math.max(-1.4,Math.min(1.4,p.pitch-m.dy))}
  else if(m.t==='loadout'&&phase!=='play'){p.load=m.g.map(i=>GUNS[i]?i:0).slice(0,2);equip(p)}
  else if(m.t==='ready'&&(phase==='lobby'||phase==='guns')){p.ready=!p.ready;const a=[...P.values()];if(a.length>1&&a.every(q=>q.ready))setPhase(phase==='lobby'?'guns':'play')}
  else if(phase!=='play'||p.dead)return;
@@ -95,7 +95,7 @@ function view(p,dt){const G=GUNS[p.load[p.w]],v=Math.hypot(p.vx,p.vz),c=p.cam;p.
  p.s.o.position.set(p.x,p.y-(p.crouch&&!p.dead?.35:0),p.z);p.s.o.rotation.set(p.dead?Math.min(1.5,(3-p.dead)*4):p.slide?.6:0,p.yaw,0,'YXZ');p.s.legs.forEach((l,i)=>{const w=p.step*(p.run?2.6:3.1)+i*Math.PI,k=Math.min(1,v/6),air=!p.ground||p.slide;l.rotation.x=air?.4:Math.sin(w)*k*(p.run?1.1:.8);l.knee.rotation.x=air?-.7:-Math.max(0,Math.cos(w))*k*1.2;if(p.crouch&&!air){l.rotation.x=1+Math.sin(w)*k*.3;l.knee.rotation.x=-1.7}});
  c.position.set(p.x,p.y+p.eye,p.z);c.rotation.set(p.pitch,p.yaw,p.slide?.07:0);c.fov+=((p.ads?G.z:p.run?86:75)-c.fov)*Math.min(1,dt*14);
  p.s.guns.forEach((m,i)=>{m.visible=i===p.w;m.userData.flash.visible=p.flash>0});
- p.vm.forEach((m,i)=>{m.visible=false;const bob=p.ads?0:Math.sin(p.step*2.9)*.012;m.position.set(p.ads?0:.22,(p.ads?-[.105,.14,.14,.08,.13,.12][p.load[p.w]]:-.22)+bob-p.swap*1.2-(p.rel?.12:0),-.55+p.kick*.09);m.rotation.set(p.kick*.15-(p.rel?.6:0)-(p.run?.35:0),p.run?.7:0,0);m.userData.flash.visible=p.flash>0})}
+ p.vm.forEach((m,i)=>{m.visible=false;const bob=p.ads?0:Math.sin(p.step*2.9)*.012;m.position.set(p.ads?0:.22,(p.ads?-[.14,.175,.175,.115,.165,.155][p.load[p.w]]:-.22)+bob-p.swap*1.2-(p.rel?.12:0),(p.ads?-.72:-.55)+p.kick*(p.ads?.04:.09));m.rotation.set(p.kick*(p.ads?.04:.15)-(p.rel?.6:0)-(p.run?.35:0),p.run?.7:0,0);m.userData.flash.visible=p.flash>0})}
 const menuCam=new THREE.PerspectiveCamera(55,1,.1,120);
 let last=performance.now(),slow=0,hudT=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);slow=slow*.98+(now-last)*.02;last=now;
