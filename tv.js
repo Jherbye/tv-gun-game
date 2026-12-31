@@ -95,6 +95,7 @@ function view(p,dt){const G=GUNS[p.load[p.w]],v=Math.hypot(p.vx,p.vz),c=p.cam;p.
  c.position.set(p.x,p.y+p.eye,p.z);c.rotation.set(p.pitch,p.yaw,p.slide?.07:0);c.fov+=((p.ads?G.z:p.run?86:75)-c.fov)*Math.min(1,dt*14);
  p.s.guns.forEach((m,i)=>{m.visible=i===p.w;m.userData.flash.visible=p.flash>0});
  p.vm.forEach((m,i)=>{m.visible=false;const bob=p.ads?0:Math.sin(p.step*2.9)*.012;m.position.set(p.ads?0:.22,(p.ads?-[.105,.14,.14,.08,.13,.12][p.load[p.w]]:-.22)+bob-p.swap*1.2-(p.rel?.12:0),-.55+p.kick*.09);m.rotation.set(p.kick*.15-(p.rel?.6:0)-(p.run?.35:0),p.run?.7:0,0);m.userData.flash.visible=p.flash>0})}
+const menuCam=new THREE.PerspectiveCamera(55,1,.1,120);
 let last=performance.now(),slow=0,hudT=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);slow=slow*.98+(now-last)*.02;last=now;
  if(slow>28&&scale>.45){scale-=.1;slow=16;size()}
@@ -103,10 +104,16 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  tracers.forEach(l=>{if((l.life-=dt)<0)l.visible=false});
  const left=Math.max(0,Math.ceil((end-now)/1000));$('timer').textContent=play?`${left/60|0}:${String(left%60).padStart(2,'0')}`:'';
  const url=new URL('pad.html?room='+room,location.href).href;
- const html=play?'':phase==='end'?'<h1>Final score</h1>'+[...a].sort((x,y)=>y.kills-x.kills).map((p,i)=>`<div>${i+1}. Player ${p.n+1}: ${p.kills} kills, ${p.deaths} deaths</div>`).join(''):
-  `<h1>${phase==='lobby'?'Scan to join':'Choose your guns on your phone'}</h1>${phase==='lobby'?`<div id="qr"></div><div>${url}</div>`:''}${a.map(p=>`<div>Player ${p.n+1}: ${p.ready?'ready':'not ready'}</div>`).join('')}<div>2 to 4 players. </div><button id="snd" style="font:inherit;padding:14px">${SFX.on?'Sound on ✓':'Press OK to turn sound on'}</button>`;
+ const names=['Red','Blue','Green','Yellow'],hex=n=>'#'+COL[n].toString(16).padStart(6,'0');
+ const slot=(n,text,empty)=>`<div class="slot${empty?' empty':''}" style="--c:${hex(n)}"><b>${names[n]} player</b><span>${text}</span></div>`;
+ const slots=[0,1,2,3].map(n=>{const p=a.find(q=>q.n===n);return slot(n,p?p.ready?'Ready ✓':'Not ready':'Open',!p)}).join('');
+ const snd=`<button id="snd">${SFX.on?'Sound on ✓':'Press OK to turn sound on'}</button>`;
+ const html=play?'':phase==='end'?'<div class="info"><h1>Final score</h1>'+[...a].sort((x,y)=>y.kills-x.kills).map((p,i)=>slot(p.n,`${i?'':'Winner, '}${p.kills} kills, ${p.deaths} deaths`)).join('')+'</div>':
+  `${phase==='lobby'?`<div class="scan"><div id="qr"></div><div>Scan with your phone camera</div><div class="url">${url}</div></div>`:''}<div class="info"><h1>${phase==='lobby'?'Gun Game TV':'Pick your guns'}</h1><p>${phase==='lobby'?'2 to 4 players. Scan, turn your phone sideways, then tap Ready.':'Choose 2 guns on your phone, then tap Ready.'}</p>${slots}${snd}</div>`;
  if(html!==shownMenu){setTimeout(()=>{const b=$('snd');if(b){b.focus();b.onclick=()=>{SFX.unlock();SFX.play('ui')}}});$('menu').innerHTML=shownMenu=html;$('menu').style.display=html?'flex':'none';if($('qr'))new QRCode($('qr'),{text:url,width:512,height:512})}
- $('hud').style.display=play?'':'none';if(!play)return;
+ $('hud').style.display=play?'':'none';
+ if(!play){const t=now*.00006;menuCam.aspect=innerWidth/innerHeight;menuCam.updateProjectionMatrix();menuCam.position.set(Math.sin(t)*27,13,Math.cos(t)*27);menuCam.lookAt(0,0,0);
+  ren.setScissorTest(false);ren.setViewport(0,0,innerWidth,innerHeight);ren.render(scene,menuCam);return}
  const W=innerWidth,H=innerHeight,cols=a.length>1?2:1,rows=a.length>2?2:1,w=W/cols,h=H/rows;
  ren.setScissorTest(false);ren.clear();ren.setScissorTest(true);
  a.forEach(p=>view(p,dt));

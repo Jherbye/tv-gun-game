@@ -1,7 +1,12 @@
-<!doctype html><meta charset="utf-8"><title>Gun Game TV</title><style>
+<!doctype html><meta charset="utf-8"><title>Gun Game TV</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600&family=Black+Ops+One&display=swap"><style>
 body{margin:0;overflow:hidden;background:#14233a;color:#fff;font:bold 18px system-ui,sans-serif}canvas{display:block}
-#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#14233aee;text-align:center}
-#qr{background:#fff;padding:12px}#qr img,#qr canvas{width:36vh;height:36vh}#timer{position:fixed;top:8px;left:50%;transform:translateX(-50%);font-size:28px;text-shadow:0 2px 4px #000}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:6vw;padding:4vh 5vw;background:linear-gradient(90deg,#0c1626e6,#0c162699);font:600 2.6vh Barlow,system-ui,sans-serif}
+h1{font:400 9vh/1 "Black Ops One",Impact,sans-serif;margin:0 0 2vh;color:#ffc933}
+.scan{text-align:center;flex:none}#qr{display:inline-block;background:#fff;padding:2.5vh;margin-bottom:2vh;outline:3px solid #ffc933;outline-offset:1.5vh}#qr img,#qr canvas{width:42vh;height:42vh}
+.info{width:min(52vw,80vh)}.info p{margin:0 0 3vh}.slot{display:flex;justify-content:space-between;padding:1.6vh 2vh;margin:1vh 0;background:#0008;border-left:1vh solid var(--c)}.slot.empty{opacity:.45}.slot b{color:var(--c)}
+#snd{font:inherit;margin-top:2vh;padding:1.6vh 3vh;border:0;background:#ffc933;color:#14233a;cursor:pointer}#snd:focus{outline:4px solid #fff}
+.url{font-size:1.8vh;opacity:.7;word-break:break-all;max-width:47vh;margin:auto}
+#timer{position:fixed;top:8px;left:50%;transform:translateX(-50%);font-size:28px;text-shadow:0 2px 4px #000}
 .h{position:fixed;pointer-events:none;border:1px solid #0008;box-sizing:border-box;text-shadow:0 1px 3px #000}.h div{position:absolute;left:10px;bottom:8px}
 .h b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}</style>
 <div id="hud"></div><div id="timer"></div><div id="menu"></div>
